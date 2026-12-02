@@ -1,4 +1,4 @@
-const { calculate } = require("../calculator");
+const { calculate, modulo, power, squareRoot } = require("../calculator");
 
 describe("addition", () => {
   test.each([["addition"], ["+"]])("2 + 3 = 5 (%s)", (op) => {
@@ -88,9 +88,81 @@ describe("division", () => {
   });
 });
 
+describe("modulus", () => {
+  test.each([["modulus"], ["%"]])("10 %% 3 = 1 (%s)", (op) => {
+    expect(calculate(op, 10, 3)).toBe(1);
+  });
+
+  test("operandos negativos e decimais", () => {
+    expect(modulo(-10, 3)).toBe(-1);
+    expect(modulo(5.5, 2)).toBe(1.5);
+  });
+
+  test("módulo por zero lança erro", () => {
+    expect(() => modulo(5, 0)).toThrow("módulo por zero");
+    expect(() => calculate("%", 5, 0)).toThrow("módulo por zero");
+  });
+});
+
+describe("exponentiation", () => {
+  test.each([["exponentiation"], ["**"], ["^"]])("2 ^ 8 = 256 (%s)", (op) => {
+    expect(calculate(op, 2, 8)).toBe(256);
+  });
+
+  test("expoente zero, negativo e fracionário", () => {
+    expect(power(5, 0)).toBe(1);
+    expect(power(2, -1)).toBe(0.5);
+    expect(power(9, 0.5)).toBe(3);
+  });
+
+  test("resultado fora do intervalo ou indefinido lança erro", () => {
+    expect(() => calculate("^", 10, 400)).toThrow("fora do intervalo");
+    expect(() => calculate("^", -1, 0.5)).toThrow("fora do intervalo");
+    expect(() => calculate("^", 0, -1)).toThrow("fora do intervalo");
+  });
+});
+
+describe("squareRoot", () => {
+  test.each([["squareRoot"], ["sqrt"]])("raiz de 16 = 4 (%s)", (op) => {
+    expect(calculate(op, 16)).toBe(4);
+  });
+
+  test("zero, decimais e não exatos", () => {
+    expect(squareRoot(0)).toBe(0);
+    expect(squareRoot(2.25)).toBe(1.5);
+    expect(squareRoot(2)).toBeCloseTo(1.41421356);
+  });
+
+  test("número negativo lança erro", () => {
+    expect(() => squareRoot(-4)).toThrow("raiz quadrada de número negativo");
+    expect(() => calculate("sqrt", -4)).toThrow("raiz quadrada de número negativo");
+  });
+
+  test("operando não finito lança erro", () => {
+    expect(() => calculate("sqrt", Infinity)).toThrow("finitos");
+  });
+});
+
+describe("exemplos das operações estendidas", () => {
+  test("modulo com 5 % 2", () => {
+    expect(calculate("%", 5, 2)).toBe(1);
+    expect(modulo(5, 2)).toBe(1);
+  });
+
+  test("power com 2 ^ 3", () => {
+    expect(calculate("^", 2, 3)).toBe(8);
+    expect(power(2, 3)).toBe(8);
+  });
+
+  test("square root com √16", () => {
+    expect(calculate("sqrt", 16)).toBe(4);
+    expect(squareRoot(16)).toBe(4);
+  });
+});
+
 describe("casos extremos e validação", () => {
   test("operação inválida", () => {
-    expect(() => calculate("%", 1, 2)).toThrow("Operação inválida");
+    expect(() => calculate("&", 1, 2)).toThrow("Operação inválida");
     expect(() => calculate("", 1, 2)).toThrow("Operação inválida");
     expect(() => calculate(undefined, 1, 2)).toThrow("Operação inválida");
   });
